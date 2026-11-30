@@ -12,6 +12,8 @@ from pathlib import Path
 VOICE_DIR = Path.home() / ".local/share/starsector-dialogue-reader"
 PIPER = VOICE_DIR / "venv/bin/piper"
 MODEL = VOICE_DIR / "voices/en_US-lessac-medium.onnx"
+# Slower pacing, softer delivery and longer pauses for a relaxed narrator voice.
+NARRATOR = ["--length-scale", "1.18", "--noise-scale", "0.6", "--noise-w-scale", "0.7", "--sentence-silence", "0.5"]
 
 
 def piper_ready():
@@ -20,10 +22,10 @@ def piper_ready():
 
 def play(text, use_piper):
     if use_piper:
-        command = [str(PIPER), "-m", str(MODEL), "--output-raw", "--sentence-silence", "0.18"]
+        command = [str(PIPER), "-m", str(MODEL), "--output-raw", *NARRATOR]
         audio_format = ["--raw", "--format=s16le", "--rate=22050", "--channels=1"]
     else:
-        command = ["espeak-ng", "-b", "1", "-v", "en-us", "--stdin", "--stdout"]
+        command = ["espeak-ng", "-b", "1", "-v", "en-us", "-s", "150", "-g", "6", "--stdin", "--stdout"]
         audio_format = ["--file-format=wav"]
     with tempfile.TemporaryFile() as source:
         source.write(text.encode("utf-8"))

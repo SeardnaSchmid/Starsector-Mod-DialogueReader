@@ -4,6 +4,7 @@ import com.fs.starfarer.api.BaseModPlugin;
 import com.fs.starfarer.api.EveryFrameScript;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.InteractionDialogAPI;
+import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.ui.*;
 import org.json.JSONObject;
 import org.lwjgl.input.Keyboard;
@@ -81,17 +82,31 @@ public class DialogueReader extends BaseModPlugin {
                         && last.prose.get(common).equals(page.prose.get(common))) common++;
             }
             List<String> lines = new ArrayList<>(page.prose.subList(common, page.prose.size()));
-            if (!page.choices.isEmpty()) {
-                lines.add("Response choices.");
-                lines.addAll(page.choices);
-            }
+            // The text panel echoes the chosen response; skip it.
+            if (last != null) lines.removeIf(line -> isEcho(line, last.choices));
+            Page previous = last;
+            last = page;
+            if (lines.isEmpty() || !inConversation(dialog)) return;
             String speech = String.join("\n", lines);
             if (publish(speech)) {
-                last = page;
                 replay = speech;
             } else {
+                last = previous;
                 nextPoll = now + 2_000_000_000L;
             }
+        }
+
+        private static boolean inConversation(InteractionDialogAPI dialog) {
+            SectorEntityToken target = dialog.getInteractionTarget();
+            return target != null && target.getActivePerson() != null;
+        }
+
+        private static boolean isEcho(String line, List<String> choices) {
+            for (String choice : choices) {
+                String plain = choice.replace(" (unavailable)", "").replaceAll("\\s*\\[[^\\]]*\\]$", "");
+                if (line.equals(plain)) return true;
+            }
+            return false;
         }
 
         private boolean publish(String text) {

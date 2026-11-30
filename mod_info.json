@@ -1,0 +1,11 @@
+{
+  "id": "starsector_dialogue_reader",
+  "name": "Dialogue Reader",
+  "author": "Local",
+  "version": {"major": 0, "minor": 1, "patch": 0},
+  "description": "Speaks new station and mission dialogue and its response choices. F8 repeats, Shift+F8 stops. Requires the included Linux speech helper.",
+  "gameVersion": "0.98.5a-RC9",
+  "utility": true,
+  "jars": ["jars/dialogue-reader.jar"],
+  "modPlugin": "reader.DialogueReader"
+}

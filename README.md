@@ -10,7 +10,7 @@ An English narrator for interactions in Starsector 0.98.5a-RC9 on Linux. New par
 
 ## In-game voice menu
 
-Press **F9** on the campaign map to open the narrator settings. Its buttons pick the voice (with quality grades), a second voice to blend in and its share, the speed, and whether station approaches and descriptions are read. **Try voice** and every voice or speed change play a short sample. Settings are stored in `saves/common/dialogue_reader_settings.json.data` and apply to the next passage. The default is 70 percent `af_heart` + 30 percent `af_bella` at 1.0× speed.
+Press **F9** on the campaign map to open the narrator settings. Its buttons pick the voice (with quality grades), a second voice to blend in and its share, the speed, and whether station approaches and descriptions are read. **Try voice** and every voice or speed change play a short sample. Settings are stored in `saves/common/dialogue_reader_settings.json.data` and apply to the next passage. The default is 50 percent `am_michael` + 50 percent `bm_george` at 0.95× speed.
 
 ## Voice
 

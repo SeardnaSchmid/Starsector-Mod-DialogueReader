@@ -18,12 +18,12 @@ final class Settings {
             {"bm_lewis", "British male", "D+"}, {"am_onyx", "US male", "D"},
     };
 
-    static String voice = "af_heart";
+    static String voice = "am_michael";
     /** Second voice mixed in, or null for none. */
-    static String blend = "af_bella";
+    static String blend = "bm_george";
     /** Share of the blend voice in percent. */
-    static int amount = 30;
-    static double speed = 1.0;
+    static int amount = 50;
+    static double speed = 0.95;
     static boolean descriptions = true;
     private static boolean loaded;
 

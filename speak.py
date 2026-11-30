@@ -19,8 +19,8 @@ KOKORO_VOICES = VOICE_DIR / "voices/voices-v1.0.bin"
 KOKORO_SCRIPT = Path(__file__).resolve().with_name("kokoro_say.py")
 # Narrator voice and pace. A name (af_heart, bm_george, ...) or a weighted blend (af_heart:0.7,af_bella:0.3).
 # Defaults; the game sends the voice and speed chosen in the LunaLib settings menu.
-KOKORO_VOICE = "af_heart:0.7,af_bella:0.3"
-KOKORO_SPEED = "1.0"
+KOKORO_VOICE = "am_michael:0.5,bm_george:0.5"
+KOKORO_SPEED = "0.95"
 VOICE_SPEC = re.compile(r"[a-z]{2}_[a-z]+(:[0-9.]+)?(,[a-z]{2}_[a-z]+(:[0-9.]+)?)*")
 # Slower pacing, softer delivery and longer pauses for a relaxed Piper voice.
 NARRATOR = ["--length-scale", "1.18", "--noise-scale", "0.6", "--noise-w-scale", "0.7", "--sentence-silence", "0.5"]

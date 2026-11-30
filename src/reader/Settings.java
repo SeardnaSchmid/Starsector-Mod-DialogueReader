@@ -9,6 +9,8 @@ final class Settings {
     private static final String DEFAULT_VOICE = "af_heart";
     private static final String DEFAULT_BLEND = "af_bella";
     private static final int DEFAULT_BLEND_AMOUNT = 30;
+    static final String SAMPLE = "Your fleet approaches the station. After a short wait, your connection request is accepted.\n"
+            + "\"Comms open, state your request.\"";
 
     private Settings() {}
 
@@ -58,11 +60,14 @@ final class Settings {
         static Boolean bool(String id) { return lunalib.lunaSettings.LunaSettings.getBoolean(MOD_ID, id); }
 
         static void listen() {
+            var log = Global.getLogger(Settings.class);
             lunalib.lunaSettings.LunaSettings.addSettingsListener(modId -> {
-                if (!MOD_ID.equals(modId) || !Boolean.TRUE.equals(bool("dr_testOnSave"))) return;
-                String text = string("dr_testText");
-                if (text != null && !text.isBlank()) DialogueReader.publish(text.strip());
+                if (!MOD_ID.equals(modId)) return;
+                boolean speak = !Boolean.FALSE.equals(bool("dr_testOnSave"));
+                log.info("Dialogue Reader settings saved; voice " + voice() + ", speed " + speed() + (speak ? ", speaking sample" : ""));
+                if (speak) DialogueReader.publish(SAMPLE);
             });
+            log.info("Dialogue Reader listens for LunaLib settings changes");
         }
     }
 }

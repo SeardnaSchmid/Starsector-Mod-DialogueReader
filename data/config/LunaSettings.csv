@@ -7,5 +7,4 @@ dr_speed,Speed,Double,1.0,,Speaking speed. 1.0 is normal; lower is slower and ca
 dr_readingHeader,Reading Header,Header,What To Read,,,,,
 dr_descriptions,Read Descriptions,Boolean,true,,"Read station approaches and descriptions too. When off, only conversations with a person are read. Response choices are never read.",,,
 dr_testHeader,Test Header,Header,Test The Voice,,,,,
-dr_testText,Test Text,String,Your fleet approaches the station. Comms open. State your request.,,Text spoken with the chosen voice and speed when you save these settings. Change it to hear anything you like.,,,
-dr_testOnSave,Speak Test On Save,Boolean,true,,"When on, saving these settings speaks the test text above, so you can compare voices and speeds. Turn off to save silently.",,,
+dr_testOnSave,Speak Sample On Save,Boolean,true,,"When on, saving these settings speaks a short sample with the chosen voice and speed, so you can compare voices. Turn off to save silently.",,,

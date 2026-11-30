@@ -18,7 +18,7 @@ KOKORO_VOICES = VOICE_DIR / "voices/voices-v1.0.bin"
 KOKORO_SCRIPT = Path(__file__).resolve().with_name("kokoro_say.py")
 # Narrator voice and pace. Voices: bm_george, bm_fable, bm_lewis, am_michael, am_onyx, bf_emma, af_heart.
 KOKORO_VOICE = "bm_george"
-KOKORO_SPEED = "0.9"
+KOKORO_SPEED = "1.0"
 # Slower pacing, softer delivery and longer pauses for a relaxed Piper voice.
 NARRATOR = ["--length-scale", "1.18", "--noise-scale", "0.6", "--noise-w-scale", "0.7", "--sentence-silence", "0.5"]
 

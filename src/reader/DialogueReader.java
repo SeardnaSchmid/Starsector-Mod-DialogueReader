@@ -9,24 +9,54 @@ import com.fs.starfarer.api.ui.*;
 import org.json.JSONObject;
 import org.lwjgl.input.Keyboard;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
 
 public class DialogueReader extends BaseModPlugin {
+    @Override public void onApplicationLoad() {
+        if (Global.getSettings().getModManager().isModEnabled("lunalib")) Settings.listenForTest();
+    }
+
     @Override public void onGameLoad(boolean newGame) {
         Global.getSector().addTransientScript(new Narration());
+    }
+
+    private static boolean warned;
+
+    /** Hand text to the speech helper with the current voice settings. Empty text stops speech. */
+    static boolean publish(String text) {
+        try {
+            JSONObject request = new JSONObject();
+            request.put("id", UUID.randomUUID().toString());
+            request.put("text", text);
+            request.put("voice", Settings.voice());
+            request.put("speed", Settings.speed());
+            Global.getSettings().writeTextFileToCommon("dialogue_reader.json", request.toString());
+            warned = false;
+            return true;
+        } catch (Exception ex) {
+            if (!warned) Global.getLogger(DialogueReader.class).warn("Could not send dialogue to the speech helper", ex);
+            warned = true;
+            return false;
+        }
     }
 
     private record Page(List<String> prose, List<String> choices) {
         static Page read(InteractionDialogAPI dialog) {
             var prose = new ArrayList<String>();
             var choices = new ArrayList<String>();
-            if (dialog.getTextPanel() instanceof UIPanelAPI panel) collect(panel, prose, false);
-            if (dialog.getOptionPanel() instanceof UIPanelAPI panel) collect(panel, choices, true);
+            Object options = dialog.getOptionPanel();
+            if (dialog.getTextPanel() instanceof UIPanelAPI panel) collect(panel, prose, false, options);
+            if (options instanceof UIPanelAPI panel) collect(panel, choices, true, null);
             return new Page(prose, choices);
         }
 
-        private static void collect(UIComponentAPI node, List<String> result, boolean buttons) {
+        private static void collect(UIComponentAPI node, List<String> result, boolean buttons, Object skip) {
+            // Never read the option list or any button as prose, even if it sits inside the text panel.
+            if (node == skip || (!buttons && node instanceof ButtonAPI)) return;
             String text = null;
             if (buttons && node instanceof ButtonAPI button) {
                 text = button.getText();
@@ -34,9 +64,9 @@ public class DialogueReader extends BaseModPlugin {
             } else if (!buttons && node instanceof LabelAPI label) {
                 text = label.getText();
             } else if (node instanceof ScrollPanelAPI scroll && scroll.getContentContainer() != null) {
-                collect(scroll.getContentContainer(), result, buttons);
+                collect(scroll.getContentContainer(), result, buttons, skip);
             } else if (node instanceof UIPanelAPI panel) {
-                for (UIComponentAPI child : panel.getChildrenCopy2()) collect(child, result, buttons);
+                for (UIComponentAPI child : panel.getChildrenCopy2()) collect(child, result, buttons, skip);
             }
             if (text != null && !text.isBlank()) result.add(text.strip());
         }
@@ -48,7 +78,8 @@ public class DialogueReader extends BaseModPlugin {
         private long nextPoll;
         private boolean keyDown;
         private String replay = "";
-        private boolean warned;
+        /** Every response choice shown in this dialog, normalized, to drop their echoes. */
+        private final Set<String> choices = new HashSet<>();
 
         @Override public boolean isDone() { return false; }
         @Override public boolean runWhilePaused() { return true; }
@@ -56,17 +87,18 @@ public class DialogueReader extends BaseModPlugin {
         @Override public void advance(float amount) {
             InteractionDialogAPI dialog = Global.getSector().getCampaignUI().getCurrentInteractionDialog();
             if (dialog != active) {
-                if (active != null) publish("");
+                if (active != null) DialogueReader.publish("");
                 active = dialog;
                 candidate = last = null;
                 replay = "";
+                choices.clear();
                 nextPoll = 0;
             }
             if (dialog == null) return;
             boolean pressed = Keyboard.isKeyDown(Keyboard.KEY_F8);
             if (pressed && !keyDown) {
                 boolean stop = Keyboard.isKeyDown(Keyboard.KEY_LSHIFT) || Keyboard.isKeyDown(Keyboard.KEY_RSHIFT);
-                publish(stop ? "" : replay);
+                DialogueReader.publish(stop ? "" : replay);
             }
             keyDown = pressed;
             long now = System.nanoTime();
@@ -76,19 +108,20 @@ public class DialogueReader extends BaseModPlugin {
             // Wait for the text and buttons to settle across two frames.
             if (!page.equals(candidate)) { candidate = page; return; }
             if (page.equals(last)) return;
+            for (String choice : page.choices) choices.add(normalize(choice));
             int common = 0;
             if (last != null) {
                 while (common < last.prose.size() && common < page.prose.size()
                         && last.prose.get(common).equals(page.prose.get(common))) common++;
             }
             List<String> lines = new ArrayList<>(page.prose.subList(common, page.prose.size()));
-            // The text panel echoes the chosen response; skip it.
-            if (last != null) lines.removeIf(line -> isEcho(line, last.choices));
+            // The text panel echoes the chosen response and may head the list with "You decide to..."; skip both.
+            lines.removeIf(line -> choices.contains(normalize(line)) || normalize(line).startsWith("you decide to"));
             Page previous = last;
             last = page;
             if (lines.isEmpty() || !(Settings.descriptions() || inConversation(dialog))) return;
             String speech = String.join("\n", lines);
-            if (publish(speech)) {
+            if (DialogueReader.publish(speech)) {
                 replay = speech;
             } else {
                 last = previous;
@@ -101,29 +134,14 @@ public class DialogueReader extends BaseModPlugin {
             return target != null && target.getActivePerson() != null;
         }
 
-        private static boolean isEcho(String line, List<String> choices) {
-            for (String choice : choices) {
-                String plain = choice.replace(" (unavailable)", "").replaceAll("\\s*\\[[^\\]]*\\]$", "");
-                if (line.equals(plain)) return true;
-            }
-            return false;
-        }
-
-        private boolean publish(String text) {
-            try {
-                JSONObject request = new JSONObject();
-                request.put("id", UUID.randomUUID().toString());
-                request.put("text", text);
-                request.put("voice", Settings.voice());
-                request.put("speed", Settings.speed());
-                Global.getSettings().writeTextFileToCommon("dialogue_reader.json", request.toString());
-                warned = false;
-                return true;
-            } catch (Exception ex) {
-                if (!warned) Global.getLogger(DialogueReader.class).warn("Could not send dialogue to the speech helper", ex);
-                warned = true;
-                return false;
-            }
+        /** Compare choices and echoes without numbering, hotkeys, quotes, case or spacing. */
+        private static String normalize(String text) {
+            return text.replace(" (unavailable)", "")
+                    .replaceAll("^\\s*\\d+\\.\\s*", "")
+                    .replaceAll("\\s*\\[[^\\]]*\\]\\s*$", "")
+                    .replaceAll("[\"“”']", "")
+                    .replaceAll("\\s+", " ")
+                    .strip().toLowerCase(Locale.ROOT);
         }
     }
 }

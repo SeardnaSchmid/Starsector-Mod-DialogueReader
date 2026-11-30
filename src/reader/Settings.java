@@ -41,6 +41,11 @@ final class Settings {
         return value == null || value;
     }
 
+    /** Speak the test text with the chosen voice whenever Dialogue Reader's settings are saved. */
+    static void listenForTest() {
+        Luna.listen();
+    }
+
     private static String orElse(String value, String fallback) {
         return value == null || value.isBlank() ? fallback : value.strip();
     }
@@ -51,5 +56,13 @@ final class Settings {
         static Integer integer(String id) { return lunalib.lunaSettings.LunaSettings.getInt(MOD_ID, id); }
         static Double number(String id) { return lunalib.lunaSettings.LunaSettings.getDouble(MOD_ID, id); }
         static Boolean bool(String id) { return lunalib.lunaSettings.LunaSettings.getBoolean(MOD_ID, id); }
+
+        static void listen() {
+            lunalib.lunaSettings.LunaSettings.addSettingsListener(modId -> {
+                if (!MOD_ID.equals(modId) || !Boolean.TRUE.equals(bool("dr_testOnSave"))) return;
+                String text = string("dr_testText");
+                if (text != null && !text.isBlank()) DialogueReader.publish(text.strip());
+            });
+        }
     }
 }

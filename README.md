@@ -1,6 +1,6 @@
 # Starsector Dialogue Reader
 
-An English narrator for interactions in Starsector 0.98.5a-RC9 on Linux. New paragraphs of station approaches, descriptions and conversations are read aloud. Response choices and the echo of your chosen response stay silent. Selecting a response interrupts the old speech and reads the new text.
+An English narrator for interactions in Starsector 0.98.5a-RC9 on Linux. New paragraphs of station approaches, descriptions and conversations are read aloud. Response choices, the "You decide to..." heading and the echo of your chosen response stay silent. Selecting a response interrupts the old speech and reads the new text.
 
 | Control | Action |
 | --- | --- |
@@ -10,7 +10,7 @@ An English narrator for interactions in Starsector 0.98.5a-RC9 on Linux. New par
 
 ## In-game settings
 
-With [LunaLib](https://fractalsoftworks.com/forum/index.php?topic=25658.0) enabled, open its settings menu in the campaign (F2 by default) and select Dialogue Reader. You can pick the voice, a second voice to blend in and its share, the speed, and whether station approaches and descriptions are read. Changes apply to the next passage. Without LunaLib the mod uses 70% `af_heart` + 30% `af_bella` at 1.0× and reads descriptions.
+With [LunaLib](https://fractalsoftworks.com/forum/index.php?topic=25658.0) enabled, open its settings menu in the campaign (F2 by default) and select Dialogue Reader. You can pick the voice, a second voice to blend in and its share, the speed, and whether station approaches and descriptions are read. Changes apply to the next passage. Under Test The Voice, enter any text: saving the settings speaks it with the chosen voice (turn off Speak Test On Save to save silently). Without LunaLib the mod uses 70% `af_heart` + 30% `af_bella` at 1.0× and reads descriptions.
 
 ## Voice
 

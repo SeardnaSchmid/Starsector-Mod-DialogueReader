@@ -43,6 +43,8 @@ public class DialogueReader extends BaseModPlugin {
     }
 
     private static class Narration implements EveryFrameScript {
+        /** false: narrate only while talking to a person; true: also station approaches and descriptions. */
+        private static final boolean NARRATE_DESCRIPTIONS = true;
         private InteractionDialogAPI active;
         private Page last, candidate;
         private long nextPoll;
@@ -86,7 +88,7 @@ public class DialogueReader extends BaseModPlugin {
             if (last != null) lines.removeIf(line -> isEcho(line, last.choices));
             Page previous = last;
             last = page;
-            if (lines.isEmpty() || !inConversation(dialog)) return;
+            if (lines.isEmpty() || !(NARRATE_DESCRIPTIONS || inConversation(dialog))) return;
             String speech = String.join("\n", lines);
             if (publish(speech)) {
                 replay = speech;

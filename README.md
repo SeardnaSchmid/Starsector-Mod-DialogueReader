@@ -1,6 +1,6 @@
 # Starsector Dialogue Reader
 
-An English narrator for conversations in Starsector 0.98.5a-RC9 on Linux. While you talk to someone (a person is shown in the interaction), new dialogue paragraphs are read aloud. Approach descriptions without a person, response choices, and the echo of your chosen response stay silent. Selecting a response interrupts the old speech and reads the new text.
+An English narrator for interactions in Starsector 0.98.5a-RC9 on Linux. New paragraphs of station approaches, descriptions and conversations are read aloud. Response choices and the echo of your chosen response stay silent. Set `NARRATE_DESCRIPTIONS` to `false` in `DialogueReader.java` to narrate only while talking to a person. Selecting a response interrupts the old speech and reads the new text.
 
 | Control | Action |
 | --- | --- |
@@ -24,4 +24,4 @@ To disable narration, uncheck Dialogue Reader in the Starsector launcher. To dis
 
 ## Coverage
 
-The Java plugin reads labels from the interaction's text panel and narrates them only while the interaction target has an active person. Option buttons are read only to filter the echoed choice. It compares successive pages to skip previously narrated paragraphs. The scope is campaign interaction dialogs. Standalone Intel screens, combat HUDs, and text drawn directly as graphics require other readers.
+The Java plugin reads labels from the interaction's text panel and narrates new ones (with `NARRATE_DESCRIPTIONS = false`, only while the interaction target has an active person). Option buttons are read only to filter the echoed choice. It compares successive pages to skip previously narrated paragraphs. The scope is campaign interaction dialogs. Standalone Intel screens, combat HUDs, and text drawn directly as graphics require other readers.

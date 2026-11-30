@@ -2,7 +2,7 @@ fieldID,fieldName,fieldType,defaultValue,secondaryValue,fieldDescription,minValu
 dr_voiceHeader,Voice Header,Header,Narrator Voice,,,,,
 dr_voice,Voice,Radio,af_heart,"af_heart, af_bella, bf_emma, am_michael, am_fenrir, am_puck, bm_george, bm_fable","Kokoro narrator voice. Grades: af_heart A, af_bella A-, bf_emma B-, am_michael/am_fenrir/am_puck C+, bm_george/bm_fable C. af = US female, am = US male, bf = British female, bm = British male. Applies to the next passage.",,,
 dr_blendVoice,Blend With,Radio,af_bella,"None, af_heart, af_bella, bf_emma, am_michael, am_fenrir, am_puck, bm_george, bm_fable",Second voice mixed into the main voice. None uses the main voice alone.,,,
-dr_blendAmount,Blend Amount (%),Int,30,,Share of the second voice in the mix. 30 means 70% main voice and 30% second voice.,0,100,
+dr_blendAmount,Blend Amount (percent),Int,30,,Share of the second voice in the mix. 30 means 70 percent main voice and 30 percent second voice.,0,100,
 dr_speed,Speed,Double,1.0,,Speaking speed. 1.0 is normal; lower is slower and calmer.,0.5,1.5,
 dr_readingHeader,Reading Header,Header,What To Read,,,,,
 dr_descriptions,Read Descriptions,Boolean,true,,"Read station approaches and descriptions too. When off, only conversations with a person are read. Response choices are never read.",,,

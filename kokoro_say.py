@@ -41,7 +41,13 @@ def main(model, voices, voice, speed):
     voice = style(kokoro, voice)
     out = sys.stdout.buffer
     for sentence, pause in chunks(sys.stdin.read()):
-        samples, _ = kokoro.create(sentence, voice=voice, speed=float(speed), lang=lang)
+        # Separator lines like "-----" have nothing to pronounce; a short pause stands in for them.
+        samples = np.zeros(0, dtype=np.float32)
+        if any(c.isalnum() for c in sentence):
+            try:
+                samples, _ = kokoro.create(sentence, voice=voice, speed=float(speed), lang=lang)
+            except ValueError as ex:
+                print(f"Skipped unspeakable text {sentence!r}: {ex}", file=sys.stderr)
         audio = np.concatenate([samples, np.zeros(int(RATE * pause), dtype=samples.dtype)])
         out.write((np.clip(audio, -1, 1) * 32767).astype("<i2").tobytes())
         out.flush()

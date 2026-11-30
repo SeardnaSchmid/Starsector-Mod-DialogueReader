@@ -25,9 +25,11 @@ def chunks(text):
 
 def main(model, voices, voice, speed):
     kokoro = Kokoro(model, voices)
+    # British voices (b*) need British phonemes.
+    lang = "en-gb" if voice.startswith("b") else "en-us"
     out = sys.stdout.buffer
     for sentence, pause in chunks(sys.stdin.read()):
-        samples, _ = kokoro.create(sentence, voice=voice, speed=float(speed), lang="en-us")
+        samples, _ = kokoro.create(sentence, voice=voice, speed=float(speed), lang=lang)
         audio = np.concatenate([samples, np.zeros(int(RATE * pause), dtype=samples.dtype)])
         out.write((np.clip(audio, -1, 1) * 32767).astype("<i2").tobytes())
         out.flush()

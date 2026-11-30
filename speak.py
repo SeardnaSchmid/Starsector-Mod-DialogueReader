@@ -2,6 +2,7 @@
 """Read Starsector's latest utterance and interrupt playback when the page changes."""
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -17,8 +18,10 @@ KOKORO_MODEL = VOICE_DIR / "voices/kokoro-v1.0.onnx"
 KOKORO_VOICES = VOICE_DIR / "voices/voices-v1.0.bin"
 KOKORO_SCRIPT = Path(__file__).resolve().with_name("kokoro_say.py")
 # Narrator voice and pace. A name (af_heart, bm_george, ...) or a weighted blend (af_heart:0.7,af_bella:0.3).
+# Defaults; the game sends the voice and speed chosen in the LunaLib settings menu.
 KOKORO_VOICE = "af_heart:0.7,af_bella:0.3"
 KOKORO_SPEED = "1.0"
+VOICE_SPEC = re.compile(r"[a-z]{2}_[a-z]+(:[0-9.]+)?(,[a-z]{2}_[a-z]+(:[0-9.]+)?)*")
 # Slower pacing, softer delivery and longer pauses for a relaxed Piper voice.
 NARRATOR = ["--length-scale", "1.18", "--noise-scale", "0.6", "--noise-w-scale", "0.7", "--sentence-silence", "0.5"]
 
@@ -33,9 +36,22 @@ def engines():
     return found + ["espeak"]
 
 
-def play(text, engine):
+def voice_settings(payload):
+    """Voice and speed from the request, falling back to the defaults when missing or invalid."""
+    voice = payload.get("voice")
+    if not isinstance(voice, str) or not VOICE_SPEC.fullmatch(voice):
+        voice = KOKORO_VOICE
+    speed = payload.get("speed")
+    if isinstance(speed, (int, float)) and not isinstance(speed, bool) and 0.5 <= speed <= 1.5:
+        speed = f"{speed:.2f}"
+    else:
+        speed = KOKORO_SPEED
+    return voice, speed
+
+
+def play(text, engine, voice=(KOKORO_VOICE, KOKORO_SPEED)):
     if engine == "kokoro":
-        command = [str(PYTHON), "-I", str(KOKORO_SCRIPT), str(KOKORO_MODEL), str(KOKORO_VOICES), KOKORO_VOICE, KOKORO_SPEED]
+        command = [str(PYTHON), "-I", str(KOKORO_SCRIPT), str(KOKORO_MODEL), str(KOKORO_VOICES), *voice]
         audio_format = ["--raw", "--format=s16le", "--rate=24000", "--channels=1"]
     elif engine == "piper":
         command = [str(PIPER), "-m", str(MODEL), "--output-raw", *NARRATOR]
@@ -61,11 +77,11 @@ def play(text, engine):
     return synth, player
 
 
-def start(text, available):
+def start(text, available, voice):
     """Play with the best engine, dropping engines that cannot start."""
     while True:
         try:
-            return play(text, available[0])
+            return play(text, available[0], voice)
         except OSError:
             if len(available) == 1:
                 raise
@@ -96,8 +112,9 @@ def run(request, cursor):
                 stop(processes)
                 processes = ()
                 text = payload["text"]
+                voice = voice_settings(payload)
                 if text:
-                    processes = start(text, available)
+                    processes = start(text, available, voice)
                 last = event
                 cursor.write_text(event)
                 idle_since = time.monotonic()
@@ -106,7 +123,7 @@ def run(request, cursor):
                 if not status and processes[0].wait() and len(available) > 1:
                     failed = available.pop(0)
                     print(f"{failed} synthesis failed. Retrying with {available[0]}.", file=sys.stderr)
-                    processes = start(text, available)
+                    processes = start(text, available, voice)
                     continue
                 stop(processes)
                 processes = ()

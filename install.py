@@ -38,7 +38,8 @@ def install(game):
     target = mods / "DialogueReader"
     target.mkdir(exist_ok=True)
     (target / "jars").mkdir(exist_ok=True)
-    for name in ("mod_info.json", "jars/dialogue-reader.jar", "speak.py", "kokoro_say.py"):
+    (target / "data" / "config").mkdir(parents=True, exist_ok=True)
+    for name in ("mod_info.json", "jars/dialogue-reader.jar", "speak.py", "kokoro_say.py", "data/config/LunaSettings.csv"):
         atomic_write(target / name, (project / name).read_bytes())
     common = game / "saves" / "common"
     common.mkdir(parents=True, exist_ok=True)

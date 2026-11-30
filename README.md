@@ -15,13 +15,27 @@ With [LunaLib](https://fractalsoftworks.com/forum/index.php?topic=25658.0) enabl
 
 ## Voice
 
-The narrator is [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (via [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx)) with a blend of 70% `af_heart` and 30% `af_bella` at normal (1.0×) speed. Pick the voice in the LunaLib settings. `KOKORO_VOICE` and `KOKORO_SPEED` in `speak.py` are only fallbacks. Run `./setup-voices.sh` with `uv` installed to set up the engines and download the voices once (about 420 MB). Narration then works offline. Speech starts after about 2 seconds and synthesis runs at about 3× real time on the CPU.
+The narrator is [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (via [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx)) with a blend of 50% `am_michael` and 50% `bm_george` at 0.95× speed by default. Pick the voice in the LunaLib settings. `KOKORO_VOICE` and `KOKORO_SPEED` in `speak.py` are only fallbacks. Run `./setup-voices.sh` with `uv` installed to set up the engines and download the voices once (about 420 MB). Narration then works offline. Speech starts after about 2 seconds and synthesis runs at about 3× real time on the CPU.
 
 When Kokoro is unavailable or fails, the helper falls back to Piper's US English Lessac (medium), slowed down for a relaxed delivery, and then to eSpeak NG.
 
+## Requirements
+
+| Needed | For | Arch / Debian package |
+| --- | --- | --- |
+| Linux with a systemd user session | starting the speech helper | – |
+| PulseAudio or PipeWire with `paplay` | audio output | `libpulse` / `pulseaudio-utils` |
+| Python 3 at `/usr/bin/python3` | the speech helper and installer | `python` / `python3` |
+| `uv` | `setup-voices.sh` (installs Python 3.12, Kokoro, Piper) | `uv` / install from astral.sh |
+| `curl` | downloading the Kokoro voices | `curl` |
+| eSpeak NG (optional) | last-resort fallback voice | `espeak-ng` |
+| Starsector 0.98.5a-RC9 | – | – |
+| LunaLib (optional) | in-game voice settings | Starsector mod |
+| About 600 MB disk, internet once | Kokoro, Piper and their Python packages | – |
+
 ## Install
 
-Requires Python 3, eSpeak NG, paplay, a PulseAudio-compatible audio server, and a systemd user session. Run `./install.py` from this folder. For a different installation, pass its directory as the argument. Restart Starsector and load a campaign. The included JAR is ready to use. To rebuild with the Linux game's bundled JDK, run `./build.sh` (optionally with the game directory) before installing.
+Run `./setup-voices.sh` once, then run `./install.py` from this folder. For a different installation, pass its directory as the argument. Restart Starsector and load a campaign. The included JAR is ready to use. To rebuild with the Linux game's bundled JDK, run `./build.sh` (optionally with the game directory) before installing.
 
 The installer enables Dialogue Reader in the game's mod list and installs the speech helper (`speak.py`, `kokoro_say.py`) in the mod directory. A systemd user path unit starts that helper when the game writes a new utterance under `saves/common/dialogue_reader.json.data`. The file contains the latest request. Playback uses the user's default audio output. The helper exits after playback and restarts on demand.
 

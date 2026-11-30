@@ -9,7 +9,7 @@ import org.lwjgl.input.Keyboard;
 import java.util.Locale;
 import java.util.Map;
 
-/** In-game voice settings with real buttons, opened with F9 on the campaign map. */
+/** In-game voice settings with real buttons, opened with F8 on the campaign map. */
 class VoiceMenu implements InteractionDialogPlugin {
     private enum Page { MAIN, VOICE, BLEND }
     private static final String TRY = "try", VOICE = "voice", BLEND = "blend", LESS = "less", MORE = "more",

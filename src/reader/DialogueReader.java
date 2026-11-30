@@ -73,7 +73,7 @@ public class DialogueReader extends BaseModPlugin {
         private InteractionDialogAPI active;
         private Page last, candidate;
         private long nextPoll;
-        private boolean keyDown, menuKeyDown;
+        private boolean keyDown;
         private String replay = "";
         /** Every response choice shown in this dialog, normalized, to drop their echoes. */
         private final Set<String> choices = new HashSet<>();
@@ -86,11 +86,13 @@ public class DialogueReader extends BaseModPlugin {
             InteractionDialogAPI dialog = ui.getCurrentInteractionDialog();
             // The voice menu is not narrated; its samples must not be stopped either.
             if (dialog != null && dialog.getPlugin() instanceof VoiceMenu) dialog = null;
-            boolean menuKey = Keyboard.isKeyDown(Keyboard.KEY_F9);
-            if (menuKey && !menuKeyDown && ui.getCurrentInteractionDialog() == null && !ui.isShowingDialog() && !ui.isShowingMenu()) {
+            // F8: on the campaign map opens the voice menu; in a dialog repeats, Shift+F8 stops.
+            boolean pressed = Keyboard.isKeyDown(Keyboard.KEY_F8);
+            boolean press = pressed && !keyDown;
+            keyDown = pressed;
+            if (press && ui.getCurrentInteractionDialog() == null && !ui.isShowingDialog() && !ui.isShowingMenu()) {
                 ui.showInteractionDialog(new VoiceMenu(), Global.getSector().getPlayerFleet());
             }
-            menuKeyDown = menuKey;
             if (dialog != active) {
                 if (active != null) DialogueReader.publish("");
                 active = dialog;
@@ -100,12 +102,10 @@ public class DialogueReader extends BaseModPlugin {
                 nextPoll = 0;
             }
             if (dialog == null) return;
-            boolean pressed = Keyboard.isKeyDown(Keyboard.KEY_F8);
-            if (pressed && !keyDown) {
+            if (press) {
                 boolean stop = Keyboard.isKeyDown(Keyboard.KEY_LSHIFT) || Keyboard.isKeyDown(Keyboard.KEY_RSHIFT);
                 DialogueReader.publish(stop ? "" : replay);
             }
-            keyDown = pressed;
             long now = System.nanoTime();
             if (now < nextPoll) return;
             nextPoll = now + 100_000_000L;

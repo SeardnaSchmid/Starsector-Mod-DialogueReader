@@ -1,6 +1,8 @@
 """Synthesize stdin with Kokoro and stream 24 kHz mono s16le audio to stdout.
 
 Usage: kokoro_say.py MODEL VOICES VOICE SPEED
+
+VOICE is a name (af_heart) or a weighted blend (af_heart:0.6,af_bella:0.4).
 """
 import re
 import sys
@@ -23,10 +25,20 @@ def chunks(text):
             yield sentence, PARAGRAPH_PAUSE if i == len(sentences) - 1 else SENTENCE_PAUSE
 
 
+def style(kokoro, voice):
+    """Return a voice name, or the weighted average of the blended voices' styles."""
+    if "," not in voice and ":" not in voice:
+        return voice
+    parts = [part.partition(":") for part in voice.split(",")]
+    weights = [float(weight or 1) for _, _, weight in parts]
+    return sum(kokoro.get_voice_style(name.strip()) * (w / sum(weights)) for (name, _, _), w in zip(parts, weights))
+
+
 def main(model, voices, voice, speed):
     kokoro = Kokoro(model, voices)
     # British voices (b*) need British phonemes.
-    lang = "en-gb" if voice.startswith("b") else "en-us"
+    lang = "en-gb" if voice.lstrip().startswith("b") else "en-us"
+    voice = style(kokoro, voice)
     out = sys.stdout.buffer
     for sentence, pause in chunks(sys.stdin.read()):
         samples, _ = kokoro.create(sentence, voice=voice, speed=float(speed), lang=lang)

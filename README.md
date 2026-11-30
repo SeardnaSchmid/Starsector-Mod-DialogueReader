@@ -10,7 +10,7 @@ An English narrator for conversations in Starsector 0.98.5a-RC9 on Linux. While 
 
 ## Voice
 
-The narrator is [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (via [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx)) with the British voice `bm_george` at normal (1.0×) speed. Change `KOKORO_VOICE` and `KOKORO_SPEED` in `speak.py` to pick another voice (`bm_fable`, `bm_lewis`, `am_michael`, `am_onyx`, `bf_emma`, `af_heart`, …). Run `./setup-voices.sh` with `uv` installed to set up the engines and download the voices once (about 420 MB). Narration then works offline. Speech starts after about 2 seconds and synthesis runs at about 3× real time on the CPU.
+The narrator is [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (via [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx)) with a blend of 70% `af_heart` and 30% `af_bella` at normal (1.0×) speed. Change `KOKORO_VOICE` and `KOKORO_SPEED` in `speak.py` to pick another voice (`af_heart`, `bf_emma`, `am_michael`, `bm_george`, …) or blend (`af_heart:0.5,af_bella:0.5`). Run `./setup-voices.sh` with `uv` installed to set up the engines and download the voices once (about 420 MB). Narration then works offline. Speech starts after about 2 seconds and synthesis runs at about 3× real time on the CPU.
 
 When Kokoro is unavailable or fails, the helper falls back to Piper's US English Lessac (medium), slowed down for a relaxed delivery, and then to eSpeak NG.
 

@@ -16,8 +16,8 @@ MODEL = VOICE_DIR / "voices/en_US-lessac-medium.onnx"
 KOKORO_MODEL = VOICE_DIR / "voices/kokoro-v1.0.onnx"
 KOKORO_VOICES = VOICE_DIR / "voices/voices-v1.0.bin"
 KOKORO_SCRIPT = Path(__file__).resolve().with_name("kokoro_say.py")
-# Narrator voice and pace. Voices: bm_george, bm_fable, bm_lewis, am_michael, am_onyx, bf_emma, af_heart.
-KOKORO_VOICE = "bm_george"
+# Narrator voice and pace. A name (af_heart, bm_george, ...) or a weighted blend (af_heart:0.7,af_bella:0.3).
+KOKORO_VOICE = "af_heart:0.7,af_bella:0.3"
 KOKORO_SPEED = "1.0"
 # Slower pacing, softer delivery and longer pauses for a relaxed Piper voice.
 NARRATOR = ["--length-scale", "1.18", "--noise-scale", "0.6", "--noise-w-scale", "0.7", "--sentence-silence", "0.5"]

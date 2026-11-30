@@ -11,7 +11,7 @@ An English narrator for interactions in Starsector 0.98.5a-RC9 on Linux. New par
 
 ## In-game settings
 
-With [LunaLib](https://fractalsoftworks.com/forum/index.php?topic=25658.0) enabled, open its settings menu (F2 in the campaign) and select Dialogue Reader. Pick the voice, a second voice to blend in and its share, the speed, and whether station approaches and descriptions are read. Save, close the menu and press **F8** on the campaign map to hear a sample. Changes apply to the next passage. Without LunaLib the mod uses 50 percent `am_michael` + 50 percent `bm_george` at 0.95× speed and reads descriptions.
+With [LunaLib](https://fractalsoftworks.com/forum/index.php?topic=25658.0) enabled, open its settings menu (main menu, or F3 / Shift+F2 on the campaign map) and select Dialogue Reader. Pick the voice, a second voice to blend in and its share, the speed, and whether station approaches and descriptions are read. Save, close the menu and press **F8** on the campaign map to hear a sample. Changes apply to the next passage. Without LunaLib the mod uses 50 percent `am_michael` + 50 percent `bm_george` at 0.95× speed and reads descriptions.
 
 ## Voice
 

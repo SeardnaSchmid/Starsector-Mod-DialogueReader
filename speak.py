@@ -10,18 +10,34 @@ from pathlib import Path
 
 
 VOICE_DIR = Path.home() / ".local/share/starsector-dialogue-reader"
+PYTHON = VOICE_DIR / "venv/bin/python"
 PIPER = VOICE_DIR / "venv/bin/piper"
 MODEL = VOICE_DIR / "voices/en_US-lessac-medium.onnx"
-# Slower pacing, softer delivery and longer pauses for a relaxed narrator voice.
+KOKORO_MODEL = VOICE_DIR / "voices/kokoro-v1.0.onnx"
+KOKORO_VOICES = VOICE_DIR / "voices/voices-v1.0.bin"
+KOKORO_SCRIPT = Path(__file__).resolve().with_name("kokoro_say.py")
+# Narrator voice and pace. Voices: bm_george, bm_fable, bm_lewis, am_michael, am_onyx, bf_emma, af_heart.
+KOKORO_VOICE = "bm_george"
+KOKORO_SPEED = "0.9"
+# Slower pacing, softer delivery and longer pauses for a relaxed Piper voice.
 NARRATOR = ["--length-scale", "1.18", "--noise-scale", "0.6", "--noise-w-scale", "0.7", "--sentence-silence", "0.5"]
 
 
-def piper_ready():
-    return os.access(PIPER, os.X_OK) and MODEL.is_file() and MODEL.with_suffix(".onnx.json").is_file()
+def engines():
+    """Available engines, best first. eSpeak NG is always last."""
+    found = []
+    if os.access(PYTHON, os.X_OK) and KOKORO_MODEL.is_file() and KOKORO_VOICES.is_file() and KOKORO_SCRIPT.is_file():
+        found.append("kokoro")
+    if os.access(PIPER, os.X_OK) and MODEL.is_file() and MODEL.with_suffix(".onnx.json").is_file():
+        found.append("piper")
+    return found + ["espeak"]
 
 
-def play(text, use_piper):
-    if use_piper:
+def play(text, engine):
+    if engine == "kokoro":
+        command = [str(PYTHON), "-I", str(KOKORO_SCRIPT), str(KOKORO_MODEL), str(KOKORO_VOICES), KOKORO_VOICE, KOKORO_SPEED]
+        audio_format = ["--raw", "--format=s16le", "--rate=24000", "--channels=1"]
+    elif engine == "piper":
         command = [str(PIPER), "-m", str(MODEL), "--output-raw", *NARRATOR]
         audio_format = ["--raw", "--format=s16le", "--rate=22050", "--channels=1"]
     else:
@@ -30,10 +46,7 @@ def play(text, use_piper):
     with tempfile.TemporaryFile() as source:
         source.write(text.encode("utf-8"))
         source.seek(0)
-        synth = subprocess.Popen(
-            command,
-            stdin=source, stdout=subprocess.PIPE,
-        )
+        synth = subprocess.Popen(command, stdin=source, stdout=subprocess.PIPE)
     try:
         player = subprocess.Popen(
             ["paplay", "--client-name=Starsector", "--stream-name=Dialogue Reader",
@@ -48,6 +61,17 @@ def play(text, use_piper):
     return synth, player
 
 
+def start(text, available):
+    """Play with the best engine, dropping engines that cannot start."""
+    while True:
+        try:
+            return play(text, available[0])
+        except OSError:
+            if len(available) == 1:
+                raise
+            available.pop(0)
+
+
 def stop(processes):
     for proc in reversed(processes):
         if proc.poll() is None:
@@ -59,7 +83,7 @@ def run(request, cursor):
     last = cursor.read_text() if cursor.exists() else ""
     processes = ()
     text = ""
-    use_piper = piper_ready()
+    available = engines()
     idle_since = time.monotonic()
     try:
         while True:
@@ -73,22 +97,16 @@ def run(request, cursor):
                 processes = ()
                 text = payload["text"]
                 if text:
-                    try:
-                        processes = play(text, use_piper)
-                    except OSError:
-                        if not use_piper:
-                            raise
-                        use_piper = False
-                        processes = play(text, False)
+                    processes = start(text, available)
                 last = event
                 cursor.write_text(event)
                 idle_since = time.monotonic()
             if processes and processes[-1].poll() is not None:
                 status = processes[-1].returncode
-                if not status and processes[0].wait() and use_piper:
-                    print("Piper synthesis failed. Retrying with eSpeak NG.", file=sys.stderr)
-                    use_piper = False
-                    processes = play(text, False)
+                if not status and processes[0].wait() and len(available) > 1:
+                    failed = available.pop(0)
+                    print(f"{failed} synthesis failed. Retrying with {available[0]}.", file=sys.stderr)
+                    processes = start(text, available)
                     continue
                 stop(processes)
                 processes = ()

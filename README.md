@@ -4,18 +4,18 @@ An English narrator for interactions in Starsector 0.98.5a-RC9 on Linux. New par
 
 | Control | Action |
 | --- | --- |
-| F8 (campaign map) | Open the voice menu |
+| F8 (campaign map) | Play a voice sample with the current settings |
 | F8 (in a dialogue) | Repeat the latest narrated passage |
 | Shift+F8 | Stop the current narration |
 | Close the dialogue | Stop narration |
 
-## In-game voice menu
+## In-game settings
 
-Press **F8** on the campaign map to open the narrator settings. Its buttons pick the voice (with quality grades), a second voice to blend in and its share, the speed, and whether station approaches and descriptions are read. **Try voice** and every voice or speed change play a short sample. Settings are stored in `saves/common/dialogue_reader_settings.json.data` and apply to the next passage. The default is 50 percent `am_michael` + 50 percent `bm_george` at 0.95× speed.
+With [LunaLib](https://fractalsoftworks.com/forum/index.php?topic=25658.0) enabled, open its settings menu (F2 in the campaign) and select Dialogue Reader. Pick the voice, a second voice to blend in and its share, the speed, and whether station approaches and descriptions are read. Save, close the menu and press **F8** on the campaign map to hear a sample. Changes apply to the next passage. Without LunaLib the mod uses 50 percent `am_michael` + 50 percent `bm_george` at 0.95× speed and reads descriptions.
 
 ## Voice
 
-The narrator is [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (via [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx)) with a blend of 70% `af_heart` and 30% `af_bella` at normal (1.0×) speed. Pick the voice in the F8 menu. `KOKORO_VOICE` and `KOKORO_SPEED` in `speak.py` are only fallbacks. Run `./setup-voices.sh` with `uv` installed to set up the engines and download the voices once (about 420 MB). Narration then works offline. Speech starts after about 2 seconds and synthesis runs at about 3× real time on the CPU.
+The narrator is [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (via [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx)) with a blend of 70% `af_heart` and 30% `af_bella` at normal (1.0×) speed. Pick the voice in the LunaLib settings. `KOKORO_VOICE` and `KOKORO_SPEED` in `speak.py` are only fallbacks. Run `./setup-voices.sh` with `uv` installed to set up the engines and download the voices once (about 420 MB). Narration then works offline. Speech starts after about 2 seconds and synthesis runs at about 3× real time on the CPU.
 
 When Kokoro is unavailable or fails, the helper falls back to Piper's US English Lessac (medium), slowed down for a relaxed delivery, and then to eSpeak NG.
 

@@ -17,7 +17,6 @@ import java.util.UUID;
 
 public class DialogueReader extends BaseModPlugin {
     @Override public void onGameLoad(boolean newGame) {
-        Settings.load();
         Global.getSector().addTransientScript(new Narration());
     }
 
@@ -30,7 +29,7 @@ public class DialogueReader extends BaseModPlugin {
             request.put("id", UUID.randomUUID().toString());
             request.put("text", text);
             request.put("voice", Settings.voiceSpec());
-            request.put("speed", Settings.speed);
+            request.put("speed", Settings.speed());
             Global.getSettings().writeTextFileToCommon("dialogue_reader.json", request.toString());
             warned = false;
             return true;
@@ -84,14 +83,13 @@ public class DialogueReader extends BaseModPlugin {
         @Override public void advance(float amount) {
             var ui = Global.getSector().getCampaignUI();
             InteractionDialogAPI dialog = ui.getCurrentInteractionDialog();
-            // The voice menu is not narrated; its samples must not be stopped either.
-            if (dialog != null && dialog.getPlugin() instanceof VoiceMenu) dialog = null;
-            // F8: on the campaign map opens the voice menu; in a dialog repeats, Shift+F8 stops.
+            // F8: on the campaign map plays a voice sample; in a dialog repeats, Shift+F8 stops.
             boolean pressed = Keyboard.isKeyDown(Keyboard.KEY_F8);
             boolean press = pressed && !keyDown;
             keyDown = pressed;
             if (press && ui.getCurrentInteractionDialog() == null && !ui.isShowingDialog() && !ui.isShowingMenu()) {
-                ui.showInteractionDialog(new VoiceMenu(), Global.getSector().getPlayerFleet());
+                boolean stop = Keyboard.isKeyDown(Keyboard.KEY_LSHIFT) || Keyboard.isKeyDown(Keyboard.KEY_RSHIFT);
+                DialogueReader.publish(stop ? "" : Settings.SAMPLE);
             }
             if (dialog != active) {
                 if (active != null) DialogueReader.publish("");
@@ -124,7 +122,7 @@ public class DialogueReader extends BaseModPlugin {
             lines.removeIf(line -> choices.contains(normalize(line)) || normalize(line).startsWith("you decide to"));
             Page previous = last;
             last = page;
-            if (lines.isEmpty() || !(Settings.descriptions || inConversation(dialog))) return;
+            if (lines.isEmpty() || !(Settings.descriptions() || inConversation(dialog))) return;
             String speech = String.join("\n", lines);
             if (DialogueReader.publish(speech)) {
                 replay = speech;

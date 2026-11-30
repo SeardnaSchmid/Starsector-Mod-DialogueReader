@@ -1,0 +1,9 @@
+fieldID,fieldName,fieldType,defaultValue,secondaryValue,fieldDescription,minValue,maxValue,tab
+dr_voiceHeader,Voice Header,Header,Narrator Voice,,,,,
+dr_testNote,Try The Voice,Text,"Save these settings, close the menu and press F8 on the campaign map to hear a sample with the chosen voice and speed. In a dialogue, F8 repeats the last passage and Shift+F8 stops narration.",,,,,
+dr_voice,Voice,Radio,am_michael,"am_michael, am_fenrir, am_puck, bm_george, bm_fable, bm_lewis, am_onyx, af_heart, af_bella, bf_emma","Kokoro narrator voice. Grades: af_heart A, af_bella A-, bf_emma B-, am_michael/am_fenrir/am_puck C+, bm_george/bm_fable C, bm_lewis D+, am_onyx D. am = US male, bm = British male, af = US female, bf = British female.",,,
+dr_blendVoice,Blend With,Radio,bm_george,"None, am_michael, am_fenrir, am_puck, bm_george, bm_fable, bm_lewis, am_onyx, af_heart, af_bella, bf_emma",Second voice mixed into the main voice. None uses the main voice alone.,,,
+dr_blendAmount,Blend Amount (percent),Int,50,,Share of the second voice in the mix. 50 means an even mix of both voices.,0,100,
+dr_speed,Speed,Double,0.95,,Speaking speed. 1.0 is normal; lower is slower and calmer.,0.5,1.5,
+dr_readingHeader,Reading Header,Header,What To Read,,,,,
+dr_descriptions,Read Descriptions,Boolean,true,,"Read station approaches and descriptions too. When off, only conversations with a person are read. Response choices are never read.",,,

@@ -16,11 +16,8 @@ import java.util.Set;
 import java.util.UUID;
 
 public class DialogueReader extends BaseModPlugin {
-    @Override public void onApplicationLoad() {
-        if (Global.getSettings().getModManager().isModEnabled("lunalib")) Settings.listenForTest();
-    }
-
     @Override public void onGameLoad(boolean newGame) {
+        Settings.load();
         Global.getSector().addTransientScript(new Narration());
     }
 
@@ -32,8 +29,8 @@ public class DialogueReader extends BaseModPlugin {
             JSONObject request = new JSONObject();
             request.put("id", UUID.randomUUID().toString());
             request.put("text", text);
-            request.put("voice", Settings.voice());
-            request.put("speed", Settings.speed());
+            request.put("voice", Settings.voiceSpec());
+            request.put("speed", Settings.speed);
             Global.getSettings().writeTextFileToCommon("dialogue_reader.json", request.toString());
             warned = false;
             return true;
@@ -76,7 +73,7 @@ public class DialogueReader extends BaseModPlugin {
         private InteractionDialogAPI active;
         private Page last, candidate;
         private long nextPoll;
-        private boolean keyDown;
+        private boolean keyDown, menuKeyDown;
         private String replay = "";
         /** Every response choice shown in this dialog, normalized, to drop their echoes. */
         private final Set<String> choices = new HashSet<>();
@@ -85,7 +82,15 @@ public class DialogueReader extends BaseModPlugin {
         @Override public boolean runWhilePaused() { return true; }
 
         @Override public void advance(float amount) {
-            InteractionDialogAPI dialog = Global.getSector().getCampaignUI().getCurrentInteractionDialog();
+            var ui = Global.getSector().getCampaignUI();
+            InteractionDialogAPI dialog = ui.getCurrentInteractionDialog();
+            // The voice menu is not narrated; its samples must not be stopped either.
+            if (dialog != null && dialog.getPlugin() instanceof VoiceMenu) dialog = null;
+            boolean menuKey = Keyboard.isKeyDown(Keyboard.KEY_F9);
+            if (menuKey && !menuKeyDown && ui.getCurrentInteractionDialog() == null && !ui.isShowingDialog() && !ui.isShowingMenu()) {
+                ui.showInteractionDialog(new VoiceMenu(), Global.getSector().getPlayerFleet());
+            }
+            menuKeyDown = menuKey;
             if (dialog != active) {
                 if (active != null) DialogueReader.publish("");
                 active = dialog;
@@ -119,7 +124,7 @@ public class DialogueReader extends BaseModPlugin {
             lines.removeIf(line -> choices.contains(normalize(line)) || normalize(line).startsWith("you decide to"));
             Page previous = last;
             last = page;
-            if (lines.isEmpty() || !(Settings.descriptions() || inConversation(dialog))) return;
+            if (lines.isEmpty() || !(Settings.descriptions || inConversation(dialog))) return;
             String speech = String.join("\n", lines);
             if (DialogueReader.publish(speech)) {
                 replay = speech;
